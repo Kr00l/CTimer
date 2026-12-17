@@ -22,9 +22,9 @@ _dispatch:
     jz _return
 
     mov eax, [esp + 20]                 ; TIMERPROC dwTime (after push ebx)
-    sub eax, [ebx + _start - _getbase]  ; DWORD modulo-2^32 delta
+    sub eax, [ebx + _start - _getbase]  ; Unsigned DWORD modulo-2^32 delta
     mov ecx, 10000
-    mul ecx                             ; EDX:EAX = currency scaled integer
+    mul ecx                             ; Currency scaled integer
     push edx
     push eax
     push dword [ebx + _key - _getbase]
