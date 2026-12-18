@@ -172,7 +172,7 @@ End If
 End Sub
 
 Private Sub Class_Terminate()
-If PropID <> 0 Then Me.Terminate
+If PropID <> 0 Then KillTimer NULL_PTR, PropID
 If ASMWrapper <> NULL_PTR Then VirtualFree ByVal ASMWrapper, 0, MEM_RELEASE
 End Sub
 
@@ -195,18 +195,6 @@ PropKey = vbNullString
 Terminate = (PropID = 0)
 End Function
 
-Public Property Get Interval() As Long
-Attribute Interval.VB_Description = "Returns/sets the number of milliseconds between calls to a timer event."
-Interval = PropInterval
-End Property
-
-Public Property Let Interval(ByVal Value As Long)
-If Value < 0 Then Err.Raise 380
-PropInterval = Value
-Call DestroyTimer
-Call CreateTimer
-End Property
-
 #If VBA7 Then
 Public Property Get ID() As LongPtr
 Attribute ID.VB_Description = "Returns an internal identification of a timer."
@@ -217,6 +205,23 @@ Attribute ID.VB_Description = "Returns an internal identification of a timer."
 Attribute ID.VB_UserMemId = 0
 #End If
 ID = PropID
+End Property
+
+Public Property Get Key() As String
+Attribute Key.VB_Description = "Returns the key associated with the current timer."
+Key = PropKey
+End Property
+
+Public Property Get Interval() As Long
+Attribute Interval.VB_Description = "Returns/sets the number of milliseconds between calls to a timer event."
+Interval = PropInterval
+End Property
+
+Public Property Let Interval(ByVal Value As Long)
+If Value < 0 Then Err.Raise 380
+PropInterval = Value
+Call DestroyTimer
+Call CreateTimer
 End Property
 
 Private Sub CreateTimer()
