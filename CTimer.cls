@@ -191,7 +191,6 @@ Attribute Terminate.VB_Description = "Terminates the current timer."
 If PropID = 0 Then Err.Raise 5, "CTimer", "Timer must be created before it can be used"
 Call DestroyTimer
 ShadowObjectPointer = NULL_PTR
-PropKey = vbNullString
 Terminate = CBool(PropID = 0)
 End Function
 
@@ -208,8 +207,21 @@ ID = PropID
 End Property
 
 Public Property Get Key() As String
-Attribute Key.VB_Description = "Returns the key associated with the current timer."
+Attribute Key.VB_Description = "Returns the key associated with the current or last terminated timer."
 Key = PropKey
+End Property
+
+Public Property Get ElapsedTime() As Currency
+Attribute ElapsedTime.VB_Description = "Returns the elapsed time in milliseconds, accumulated up to the last timer event and preserved after termination."
+If ASMWrapper <> NULL_PTR Then
+    Dim Int64 As Currency
+    CopyMemory Int64, ByVal UnsignedAdd(ASMWrapper, PATCH_ELAPSEDTIME), 8
+    If Int64 >= -92233720368.5477@ And Int64 <= 92233720368.5477@ Then
+        ElapsedTime = Int64 * 10000@
+    Else
+        Err.Raise 6
+    End If
+End If
 End Property
 
 Public Property Get Interval() As Long
