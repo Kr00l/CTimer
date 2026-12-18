@@ -3,48 +3,54 @@ BITS 64
 DEFAULT REL
 
 _callback:
-    sub rsp, 56                         ; 32-byte shadow + locals, align stack
-    mov [rsp + 32], rcx                 ; Save hWnd
-    mov [rsp + 40], r8                  ; Save nIDEvent
-    mov [rsp + 48], r9d                 ; Save dwTime
+    sub rsp, 56                                      ; 32-byte shadow + locals, align stack
+    mov [rsp + 32], rcx                              ; Save hWnd
+    mov [rsp + 40], r8                               ; Save nIDEvent
+    mov [rsp + 48], r9d                              ; Save dwTime
 
     mov rax, [rel _ebmode]
     test rax, rax
-    jz _dispatch                        ; Compiled mode: no IDE guard
+    jz _dispatch                                     ; Compiled mode: no IDE guard
     call rax
     cmp eax, 2
-    je _return                          ; EbMode = 2: break
+    je _return                                       ; EbMode = 2: break
     test eax, eax
-    jz _cancel                          ; EbMode = 0: stopped
+    jz _cancel                                       ; EbMode = 0: stopped
 
 _dispatch:
+
     mov rcx, [rel _owner]
     test rcx, rcx
     jz _return
-    mov rdx, [rel _key]
     mov r8d, [rsp + 48]
-    sub r8d, [rel _start]               ; Unsigned DWORD modulo-2^32 delta
-    imul r8, r8, 10000                  ; Currency scaled integer
-    mov rax, [rcx]                      ; ITimer VTable
-    call qword [rax + 38h]              ; Call ITimer_Timer
+    mov eax, r8d
+    sub r8d, [rel _lasttime]                         ; Unsigned DWORD modulo-2^32 delta
+    mov [rel _lasttime], eax
+    add [rel _elapsedtime], r8                       ; 64-bit accumulation
+    mov r8, [rel _elapsedtime]
+    imul r8, r8, 10000                               ; Currency scaled integer
+    mov rdx, [rel _key]
+    mov rax, [rcx]                                   ; ITimer VTable
+    call qword [rax + 38h]                           ; Call ITimer_Timer
     jmp _return
 
 _cancel:
     mov rax, [rel _killtimer]
     test rax, rax
     jz _return
-    mov rcx, [rsp + 32]                 ; hWnd
-    mov rdx, [rsp + 40]                 ; nIDEvent
-    call rax                            ; KILLTIMER
+    mov rcx, [rsp + 32]                              ; hWnd
+    mov rdx, [rsp + 40]                              ; nIDEvent
+    call rax                                         ; KILLTIMER
 
 _return:
     add rsp, 56
     ret
 
 align 8, db 90h
-_owner:     dq 0                        ; PATCH_OBJECTPOINTER
-_key:       dq 0                        ; PATCH_KEY
-_start:     dd 0                        ; PATCH_STARTTIME
+_owner:       dq 0                                   ; PATCH_OBJECTPOINTER
+_key:         dq 0                                   ; PATCH_KEY
+_lasttime:    dd 0                                   ; PATCH_STARTTIME
 align 8, db 90h
-_ebmode:    dq 0                        ; PATCH_EBMODE (0 skips IDE check)
-_killtimer: dq 0                        ; PATCH_KILLTIMER
+_elapsedtime: dq 0                                   ; PATCH_ELAPSEDTIME
+_ebmode:      dq 0                                   ; PATCH_EBMODE (0 skips IDE check)
+_killtimer:   dq 0                                   ; PATCH_KILLTIMER
