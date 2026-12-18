@@ -149,7 +149,7 @@ ASM(165) = &H0: ASM(166) = &H0: ASM(167) = &H0: ASM(168) = &H0: ASM(169) = &H0
 ASM(170) = &H0: ASM(171) = &H0: ASM(172) = &H0: ASM(173) = &H0: ASM(174) = &H0
 ASM(175) = &H0: ASM(176) = &H0: ASM(177) = &H0: ASM(178) = &H0: ASM(179) = &H0
 #End If
-ASMWrapper = VirtualAlloc(0, CODE_SIZE, MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE)
+ASMWrapper = VirtualAlloc(NULL_PTR, CODE_SIZE, MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE)
 If ASMWrapper <> NULL_PTR Then
     CopyMemory ByVal ASMWrapper, ASM(0), CODE_SIZE
     If InIDE() = True Then
@@ -183,7 +183,7 @@ If Owner Is Nothing Then Err.Raise 380, "CTimer", "Required argument is missing"
 ShadowObjectPointer = ObjPtr(Owner)
 PropKey = Key
 Call CreateTimer
-Create = (PropID <> 0)
+Create = CBool(PropID <> 0)
 End Function
 
 Public Function Terminate() As Boolean
@@ -192,7 +192,7 @@ If PropID = 0 Then Err.Raise 5, "CTimer", "Timer must be created before it can b
 Call DestroyTimer
 ShadowObjectPointer = NULL_PTR
 PropKey = vbNullString
-Terminate = (PropID = 0)
+Terminate = CBool(PropID = 0)
 End Function
 
 #If VBA7 Then
