@@ -3,10 +3,12 @@ BITS 64
 DEFAULT REL
 
 _callback:
+_thunkbase:
     sub rsp, 56                                      ; 32-byte shadow + locals, align stack
     mov [rsp + 32], rcx                              ; Save hWnd
     mov [rsp + 40], r8                               ; Save nIDEvent
     mov [rsp + 48], r9d                              ; Save dwTime
+    inc dword [rel _depth]
 
     mov rax, [rel _ebmode]
     test rax, rax
@@ -18,7 +20,6 @@ _callback:
     jz _cancel                                       ; EbMode = 0: stopped
 
 _dispatch:
-
     mov rcx, [rel _owner]
     test rcx, rcx
     jz _return
@@ -43,6 +44,19 @@ _cancel:
     call rax                                         ; KILLTIMER
 
 _return:
+    dec dword [rel _depth]
+    jnz _normal_return
+    cmp dword [rel _freepending], 0
+    je _normal_return
+
+    lea rcx, [rel _thunkbase]                        ; Tail jump into VIRTUALFREE
+    xor edx, edx
+    mov r8d, 8000h
+    mov rax, [rel _virtualfree]
+    add rsp, 56
+    jmp rax
+
+_normal_return:
     add rsp, 56
     ret
 
@@ -54,3 +68,6 @@ align 8, db 90h
 _elapsedtime: dq 0                                   ; PATCH_ELAPSEDTIME
 _ebmode:      dq 0                                   ; PATCH_EBMODE (0 skips IDE check)
 _killtimer:   dq 0                                   ; PATCH_KILLTIMER
+_depth:       dd 0                                   ; PATCH_DEPTH
+_freepending: dd 0                                   ; PATCH_FREEPENDING
+_virtualfree: dq 0                                   ; PATCH_VIRTUALFREE

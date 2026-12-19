@@ -7,6 +7,7 @@ _callback:
 
 _getbase:
     pop ebx                                          ; EBX = address of _getbase
+    inc dword [ebx + _depth - _getbase]
 
     mov eax, [ebx + _ebmode - _getbase]
     test eax, eax
@@ -57,6 +58,23 @@ _skipkill:
     add esp, 8                                       ; Undo arguments if API pointer is null
 
 _return:
+    dec dword [ebx + _depth - _getbase]
+    jnz _normal_return
+    cmp dword [ebx + _freepending - _getbase], 0
+    je _normal_return
+
+    mov eax, [ebx + _virtualfree - _getbase]         ; stdcall VIRTUALFREE is ret 12
+    lea edx, [ebx + _callback - _getbase]            ; stdcall TIMERPROC is ret 16
+    pop ebx                                          ; Shift the stack entry by 4 and reuse the original return address
+    mov ecx, [esp]
+    mov [esp + 4], ecx
+    mov [esp + 8], edx
+    mov dword [esp + 12], 0
+    mov dword [esp + 16], 8000h
+    add esp, 4
+    jmp eax
+
+_normal_return:
     pop ebx
     ret 16                                           ; stdcall TIMERPROC
 
@@ -67,3 +85,6 @@ _lasttime:    dd 0                                   ; PATCH_STARTTIME
 _elapsedtime: dq 0                                   ; PATCH_ELAPSEDTIME
 _ebmode:      dd 0                                   ; PATCH_EBMODE (0 skips IDE check)
 _killtimer:   dd 0                                   ; PATCH_KILLTIMER
+_depth:       dd 0                                   ; PATCH_DEPTH
+_freepending: dd 0                                   ; PATCH_FREEPENDING
+_virtualfree: dd 0                                   ; PATCH_VIRTUALFREE
