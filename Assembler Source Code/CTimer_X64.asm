@@ -3,7 +3,6 @@ BITS 64
 DEFAULT REL
 
 _callback:
-_thunkbase:
     sub rsp, 56                                      ; 32-byte shadow + locals, align stack
     mov [rsp + 32], rcx                              ; Save hWnd
     mov [rsp + 40], r8                               ; Save nIDEvent
@@ -42,6 +41,9 @@ _cancel:
     mov rcx, [rsp + 32]                              ; hWnd
     mov rdx, [rsp + 40]                              ; nIDEvent
     call rax                                         ; KILLTIMER
+    test eax, eax
+    jz _return                                       ; Do not free when failed
+    mov dword [rel _freepending], 1
 
 _return:
     dec dword [rel _depth]
@@ -49,12 +51,15 @@ _return:
     cmp dword [rel _freepending], 0
     je _normal_return
 
-    lea rcx, [rel _thunkbase]                        ; Tail jump into VIRTUALFREE
+    mov rax, [rel _virtualfree]
+    test rax, rax
+    jz _normal_return                                ; Deliberate leak if missing
+
+    lea rcx, [rel _callback]                         
     xor edx, edx
     mov r8d, 8000h
-    mov rax, [rel _virtualfree]
     add rsp, 56
-    jmp rax
+    jmp rax                                          ; Tail jump into VIRTUALFREE
 
 _normal_return:
     add rsp, 56

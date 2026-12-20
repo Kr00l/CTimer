@@ -52,6 +52,9 @@ _cancel:
     test eax, eax
     jz _skipkill
     call eax                                         ; stdcall KILLTIMER
+    test eax, eax
+    jz _return                                       ; Do not free when failed
+    mov dword [ebx + _freepending - _getbase], 1
     jmp _return
 
 _skipkill:
@@ -63,16 +66,19 @@ _return:
     cmp dword [ebx + _freepending - _getbase], 0
     je _normal_return
 
-    mov eax, [ebx + _virtualfree - _getbase]         ; stdcall VIRTUALFREE is ret 12
-    lea edx, [ebx + _callback - _getbase]            ; stdcall TIMERPROC is ret 16
-    pop ebx                                          ; Shift the stack entry by 4 and reuse the original return address
+    mov eax, [ebx + _virtualfree - _getbase]
+    test eax, eax
+    jz _normal_return                                ; Deliberate leak if missing
+
+    lea edx, [ebx + _callback - _getbase]
+    pop ebx
     mov ecx, [esp]
     mov [esp + 4], ecx
     mov [esp + 8], edx
     mov dword [esp + 12], 0
     mov dword [esp + 16], 8000h
     add esp, 4
-    jmp eax
+    jmp eax                                          ; Tail jump into VIRTUALFREE
 
 _normal_return:
     pop ebx
