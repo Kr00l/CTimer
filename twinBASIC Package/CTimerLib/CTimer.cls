@@ -233,8 +233,9 @@ End Sub
 
 Public Function Create(ByVal Owner As ITimer, Optional ByVal Key As String) As Boolean
 Attribute Create.VB_Description = "Creates a new timer."
-If PropID <> 0 Then Err.Raise 5, "CTimer", "Timer already created"
-If Owner Is Nothing Then Err.Raise 380, "CTimer", "Required argument is missing"
+If PropID <> 0 Then Err.Raise Number:=5, Description:="Timer already created"
+If PropInterval = 0 Then Err.Raise Number:=5, Description:="Interval must be greater than zero"
+If Owner Is Nothing Then Err.Raise Number:=380, Description:="Required argument is missing"
 ShadowObjectPointer = ObjPtr(Owner)
 PropKey = Key
 Call CreateTimer
@@ -243,7 +244,7 @@ End Function
 
 Public Function Terminate() As Boolean
 Attribute Terminate.VB_Description = "Terminates the current timer."
-If PropID = 0 Then Err.Raise 5, "CTimer", "Timer must be created before it can be used"
+If PropID = 0 Then Err.Raise Number:=5, Description:="Timer must be created before it can be used"
 Call DestroyTimer
 ShadowObjectPointer = NULL_PTR
 Terminate = CBool(PropID = 0)
