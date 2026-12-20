@@ -234,7 +234,7 @@ End Sub
 Public Function Create(ByVal Owner As ITimer, Optional ByVal Key As String) As Boolean
 Attribute Create.VB_Description = "Creates a new timer."
 If PropID <> 0 Then Err.Raise Number:=5, Description:="Timer already created"
-If PropInterval = 0 Then Err.Raise Number:=5, Description:="Interval must be greater than zero"
+If PropInterval <= 0 Then Err.Raise Number:=5, Description:="Interval must be greater than zero"
 If Owner Is Nothing Then Err.Raise Number:=380, Description:="Required argument is missing"
 ShadowObjectPointer = ObjPtr(Owner)
 PropKey = Key
