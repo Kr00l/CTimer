@@ -47,27 +47,27 @@ Private Const MEM_COMMIT_RESERVE As Long = &H3000
 Private Const MEM_RELEASE As Long = &H8000&
 Private Const PAGE_EXECUTE_READWRITE As Long = &H40
 #If Win64 Then
-Private Const CODE_SIZE As Long = 256
-Private Const PATCH_OBJECTPOINTER As Long = 192
-Private Const PATCH_KEY As Long = 200
-Private Const PATCH_LASTTIME As Long = 208
-Private Const PATCH_ELAPSEDTIME As Long = 216
-Private Const PATCH_EBMODE As Long = 224
-Private Const PATCH_KILLTIMER As Long = 232
-Private Const PATCH_DEPTH As Long = 240
-Private Const PATCH_FREEPENDING As Long = 244
-Private Const PATCH_VIRTUALFREE As Long = 248
-#Else
-Private Const CODE_SIZE As Long = 256
+Private Const CODE_SIZE As Long = 280
 Private Const PATCH_OBJECTPOINTER As Long = 216
-Private Const PATCH_KEY As Long = 220
-Private Const PATCH_LASTTIME As Long = 224
-Private Const PATCH_ELAPSEDTIME As Long = 228
-Private Const PATCH_EBMODE As Long = 236
-Private Const PATCH_KILLTIMER As Long = 240
-Private Const PATCH_DEPTH As Long = 244
-Private Const PATCH_FREEPENDING As Long = 248
-Private Const PATCH_VIRTUALFREE As Long = 252
+Private Const PATCH_KEY As Long = 224
+Private Const PATCH_LASTTIME As Long = 232
+Private Const PATCH_ELAPSEDTIME As Long = 240
+Private Const PATCH_EBMODE As Long = 248
+Private Const PATCH_KILLTIMER As Long = 256
+Private Const PATCH_DEPTH As Long = 264
+Private Const PATCH_FREEPENDING As Long = 268
+Private Const PATCH_VIRTUALFREE As Long = 272
+#Else
+Private Const CODE_SIZE As Long = 276
+Private Const PATCH_OBJECTPOINTER As Long = 236
+Private Const PATCH_KEY As Long = 240
+Private Const PATCH_LASTTIME As Long = 244
+Private Const PATCH_ELAPSEDTIME As Long = 248
+Private Const PATCH_EBMODE As Long = 256
+Private Const PATCH_KILLTIMER As Long = 260
+Private Const PATCH_DEPTH As Long = 264
+Private Const PATCH_FREEPENDING As Long = 268
+Private Const PATCH_VIRTUALFREE As Long = 272
 #End If
 Private ASMWrapper As LongPtr
 Private ShadowObjectPointer As LongPtr
@@ -82,107 +82,115 @@ ASM(0) = &H48: ASM(1) = &H83: ASM(2) = &HEC: ASM(3) = &H38: ASM(4) = &H48
 ASM(5) = &H89: ASM(6) = &H4C: ASM(7) = &H24: ASM(8) = &H20: ASM(9) = &H4C
 ASM(10) = &H89: ASM(11) = &H44: ASM(12) = &H24: ASM(13) = &H28: ASM(14) = &H44
 ASM(15) = &H89: ASM(16) = &H4C: ASM(17) = &H24: ASM(18) = &H30: ASM(19) = &HFF
-ASM(20) = &H5: ASM(21) = &HD7: ASM(22) = &H0: ASM(23) = &H0: ASM(24) = &H0
-ASM(25) = &H48: ASM(26) = &H8B: ASM(27) = &H5: ASM(28) = &HC0: ASM(29) = &H0
+ASM(20) = &H5: ASM(21) = &HEF: ASM(22) = &H0: ASM(23) = &H0: ASM(24) = &H0
+ASM(25) = &H48: ASM(26) = &H8B: ASM(27) = &H5: ASM(28) = &HD8: ASM(29) = &H0
 ASM(30) = &H0: ASM(31) = &H0: ASM(32) = &H48: ASM(33) = &H85: ASM(34) = &HC0
 ASM(35) = &H74: ASM(36) = &HB: ASM(37) = &HFF: ASM(38) = &HD0: ASM(39) = &H83
-ASM(40) = &HF8: ASM(41) = &H2: ASM(42) = &H74: ASM(43) = &H61: ASM(44) = &H85
+ASM(40) = &HF8: ASM(41) = &H2: ASM(42) = &H74: ASM(43) = &H6F: ASM(44) = &H85
 ASM(45) = &HC0: ASM(46) = &H74: ASM(47) = &H45: ASM(48) = &H48: ASM(49) = &H8B
-ASM(50) = &HD: ASM(51) = &H89: ASM(52) = &H0: ASM(53) = &H0: ASM(54) = &H0
-ASM(55) = &H48: ASM(56) = &H85: ASM(57) = &HC9: ASM(58) = &H74: ASM(59) = &H51
+ASM(50) = &HD: ASM(51) = &HA1: ASM(52) = &H0: ASM(53) = &H0: ASM(54) = &H0
+ASM(55) = &H48: ASM(56) = &H85: ASM(57) = &HC9: ASM(58) = &H74: ASM(59) = &H5F
 ASM(60) = &H44: ASM(61) = &H8B: ASM(62) = &H44: ASM(63) = &H24: ASM(64) = &H30
 ASM(65) = &H44: ASM(66) = &H89: ASM(67) = &HC0: ASM(68) = &H44: ASM(69) = &H2B
-ASM(70) = &H5: ASM(71) = &H85: ASM(72) = &H0: ASM(73) = &H0: ASM(74) = &H0
-ASM(75) = &H89: ASM(76) = &H5: ASM(77) = &H7F: ASM(78) = &H0: ASM(79) = &H0
-ASM(80) = &H0: ASM(81) = &H4C: ASM(82) = &H1: ASM(83) = &H5: ASM(84) = &H80
+ASM(70) = &H5: ASM(71) = &H9D: ASM(72) = &H0: ASM(73) = &H0: ASM(74) = &H0
+ASM(75) = &H89: ASM(76) = &H5: ASM(77) = &H97: ASM(78) = &H0: ASM(79) = &H0
+ASM(80) = &H0: ASM(81) = &H4C: ASM(82) = &H1: ASM(83) = &H5: ASM(84) = &H98
 ASM(85) = &H0: ASM(86) = &H0: ASM(87) = &H0: ASM(88) = &H4C: ASM(89) = &H8B
-ASM(90) = &H5: ASM(91) = &H79: ASM(92) = &H0: ASM(93) = &H0: ASM(94) = &H0
+ASM(90) = &H5: ASM(91) = &H91: ASM(92) = &H0: ASM(93) = &H0: ASM(94) = &H0
 ASM(95) = &H4D: ASM(96) = &H69: ASM(97) = &HC0: ASM(98) = &H10: ASM(99) = &H27
 ASM(100) = &H0: ASM(101) = &H0: ASM(102) = &H48: ASM(103) = &H8B: ASM(104) = &H15
-ASM(105) = &H5B: ASM(106) = &H0: ASM(107) = &H0: ASM(108) = &H0: ASM(109) = &H48
+ASM(105) = &H73: ASM(106) = &H0: ASM(107) = &H0: ASM(108) = &H0: ASM(109) = &H48
 ASM(110) = &H8B: ASM(111) = &H1: ASM(112) = &HFF: ASM(113) = &H50: ASM(114) = &H38
-ASM(115) = &HEB: ASM(116) = &H18: ASM(117) = &H48: ASM(118) = &H8B: ASM(119) = &H5
-ASM(120) = &H6C: ASM(121) = &H0: ASM(122) = &H0: ASM(123) = &H0: ASM(124) = &H48
-ASM(125) = &H85: ASM(126) = &HC0: ASM(127) = &H74: ASM(128) = &HC: ASM(129) = &H48
+ASM(115) = &HEB: ASM(116) = &H26: ASM(117) = &H48: ASM(118) = &H8B: ASM(119) = &H5
+ASM(120) = &H84: ASM(121) = &H0: ASM(122) = &H0: ASM(123) = &H0: ASM(124) = &H48
+ASM(125) = &H85: ASM(126) = &HC0: ASM(127) = &H74: ASM(128) = &H1A: ASM(129) = &H48
 ASM(130) = &H8B: ASM(131) = &H4C: ASM(132) = &H24: ASM(133) = &H20: ASM(134) = &H48
 ASM(135) = &H8B: ASM(136) = &H54: ASM(137) = &H24: ASM(138) = &H28: ASM(139) = &HFF
-ASM(140) = &HD0: ASM(141) = &HFF: ASM(142) = &HD: ASM(143) = &H5D: ASM(144) = &H0
-ASM(145) = &H0: ASM(146) = &H0: ASM(147) = &H75: ASM(148) = &H25: ASM(149) = &H83
-ASM(150) = &H3D: ASM(151) = &H58: ASM(152) = &H0: ASM(153) = &H0: ASM(154) = &H0
-ASM(155) = &H0: ASM(156) = &H74: ASM(157) = &H1C: ASM(158) = &H48: ASM(159) = &H8D
-ASM(160) = &HD: ASM(161) = &H5B: ASM(162) = &HFF: ASM(163) = &HFF: ASM(164) = &HFF
-ASM(165) = &H31: ASM(166) = &HD2: ASM(167) = &H41: ASM(168) = &HB8: ASM(169) = &H0
-ASM(170) = &H80: ASM(171) = &H0: ASM(172) = &H0: ASM(173) = &H48: ASM(174) = &H8B
-ASM(175) = &H5: ASM(176) = &H44: ASM(177) = &H0: ASM(178) = &H0: ASM(179) = &H0
-ASM(180) = &H48: ASM(181) = &H83: ASM(182) = &HC4: ASM(183) = &H38: ASM(184) = &HFF
-ASM(185) = &HE0: ASM(186) = &H48: ASM(187) = &H83: ASM(188) = &HC4: ASM(189) = &H38
-ASM(190) = &HC3: ASM(191) = &H90: ASM(192) = &H0: ASM(193) = &H0: ASM(194) = &H0
-ASM(195) = &H0: ASM(196) = &H0: ASM(197) = &H0: ASM(198) = &H0: ASM(199) = &H0
-ASM(200) = &H0: ASM(201) = &H0: ASM(202) = &H0: ASM(203) = &H0: ASM(204) = &H0
-ASM(205) = &H0: ASM(206) = &H0: ASM(207) = &H0: ASM(208) = &H0: ASM(209) = &H0
-ASM(210) = &H0: ASM(211) = &H0: ASM(212) = &H90: ASM(213) = &H90: ASM(214) = &H90
+ASM(140) = &HD0: ASM(141) = &H85: ASM(142) = &HC0: ASM(143) = &H74: ASM(144) = &HA
+ASM(145) = &HC7: ASM(146) = &H5: ASM(147) = &H71: ASM(148) = &H0: ASM(149) = &H0
+ASM(150) = &H0: ASM(151) = &H1: ASM(152) = &H0: ASM(153) = &H0: ASM(154) = &H0
+ASM(155) = &HFF: ASM(156) = &HD: ASM(157) = &H67: ASM(158) = &H0: ASM(159) = &H0
+ASM(160) = &H0: ASM(161) = &H75: ASM(162) = &H2A: ASM(163) = &H83: ASM(164) = &H3D
+ASM(165) = &H62: ASM(166) = &H0: ASM(167) = &H0: ASM(168) = &H0: ASM(169) = &H0
+ASM(170) = &H74: ASM(171) = &H21: ASM(172) = &H48: ASM(173) = &H8B: ASM(174) = &H5
+ASM(175) = &H5D: ASM(176) = &H0: ASM(177) = &H0: ASM(178) = &H0: ASM(179) = &H48
+ASM(180) = &H85: ASM(181) = &HC0: ASM(182) = &H74: ASM(183) = &H15: ASM(184) = &H48
+ASM(185) = &H8D: ASM(186) = &HD: ASM(187) = &H41: ASM(188) = &HFF: ASM(189) = &HFF
+ASM(190) = &HFF: ASM(191) = &H31: ASM(192) = &HD2: ASM(193) = &H41: ASM(194) = &HB8
+ASM(195) = &H0: ASM(196) = &H80: ASM(197) = &H0: ASM(198) = &H0: ASM(199) = &H48
+ASM(200) = &H83: ASM(201) = &HC4: ASM(202) = &H38: ASM(203) = &HFF: ASM(204) = &HE0
+ASM(205) = &H48: ASM(206) = &H83: ASM(207) = &HC4: ASM(208) = &H38: ASM(209) = &HC3
+ASM(210) = &H90: ASM(211) = &H90: ASM(212) = &H90: ASM(213) = &H90: ASM(214) = &H90
 ASM(215) = &H90: ASM(216) = &H0: ASM(217) = &H0: ASM(218) = &H0: ASM(219) = &H0
 ASM(220) = &H0: ASM(221) = &H0: ASM(222) = &H0: ASM(223) = &H0: ASM(224) = &H0
 ASM(225) = &H0: ASM(226) = &H0: ASM(227) = &H0: ASM(228) = &H0: ASM(229) = &H0
 ASM(230) = &H0: ASM(231) = &H0: ASM(232) = &H0: ASM(233) = &H0: ASM(234) = &H0
-ASM(235) = &H0: ASM(236) = &H0: ASM(237) = &H0: ASM(238) = &H0: ASM(239) = &H0
+ASM(235) = &H0: ASM(236) = &H90: ASM(237) = &H90: ASM(238) = &H90: ASM(239) = &H90
 ASM(240) = &H0: ASM(241) = &H0: ASM(242) = &H0: ASM(243) = &H0: ASM(244) = &H0
 ASM(245) = &H0: ASM(246) = &H0: ASM(247) = &H0: ASM(248) = &H0: ASM(249) = &H0
 ASM(250) = &H0: ASM(251) = &H0: ASM(252) = &H0: ASM(253) = &H0: ASM(254) = &H0
-ASM(255) = &H0
+ASM(255) = &H0: ASM(256) = &H0: ASM(257) = &H0: ASM(258) = &H0: ASM(259) = &H0
+ASM(260) = &H0: ASM(261) = &H0: ASM(262) = &H0: ASM(263) = &H0: ASM(264) = &H0
+ASM(265) = &H0: ASM(266) = &H0: ASM(267) = &H0: ASM(268) = &H0: ASM(269) = &H0
+ASM(270) = &H0: ASM(271) = &H0: ASM(272) = &H0: ASM(273) = &H0: ASM(274) = &H0
+ASM(275) = &H0: ASM(276) = &H0: ASM(277) = &H0: ASM(278) = &H0: ASM(279) = &H0
 #Else
 ASM(0) = &H53: ASM(1) = &HE8: ASM(2) = &H0: ASM(3) = &H0: ASM(4) = &H0
-ASM(5) = &H0: ASM(6) = &H5B: ASM(7) = &HFF: ASM(8) = &H83: ASM(9) = &HEE
-ASM(10) = &H0: ASM(11) = &H0: ASM(12) = &H0: ASM(13) = &H8B: ASM(14) = &H83
-ASM(15) = &HE6: ASM(16) = &H0: ASM(17) = &H0: ASM(18) = &H0: ASM(19) = &H85
-ASM(20) = &HC0: ASM(21) = &H74: ASM(22) = &HB: ASM(23) = &HFF: ASM(24) = &HD0
-ASM(25) = &H83: ASM(26) = &HF8: ASM(27) = &H2: ASM(28) = &H74: ASM(29) = &H79
-ASM(30) = &H85: ASM(31) = &HC0: ASM(32) = &H74: ASM(33) = &H5C: ASM(34) = &H8B
-ASM(35) = &H8B: ASM(36) = &HD2: ASM(37) = &H0: ASM(38) = &H0: ASM(39) = &H0
-ASM(40) = &H85: ASM(41) = &HC9: ASM(42) = &H74: ASM(43) = &H6B: ASM(44) = &H8B
-ASM(45) = &H44: ASM(46) = &H24: ASM(47) = &H14: ASM(48) = &H89: ASM(49) = &HC2
-ASM(50) = &H2B: ASM(51) = &H83: ASM(52) = &HDA: ASM(53) = &H0: ASM(54) = &H0
-ASM(55) = &H0: ASM(56) = &H89: ASM(57) = &H93: ASM(58) = &HDA: ASM(59) = &H0
-ASM(60) = &H0: ASM(61) = &H0: ASM(62) = &H1: ASM(63) = &H83: ASM(64) = &HDE
-ASM(65) = &H0: ASM(66) = &H0: ASM(67) = &H0: ASM(68) = &H83: ASM(69) = &H93
-ASM(70) = &HE2: ASM(71) = &H0: ASM(72) = &H0: ASM(73) = &H0: ASM(74) = &H0
-ASM(75) = &H8B: ASM(76) = &H83: ASM(77) = &HDE: ASM(78) = &H0: ASM(79) = &H0
-ASM(80) = &H0: ASM(81) = &H8B: ASM(82) = &H93: ASM(83) = &HE2: ASM(84) = &H0
-ASM(85) = &H0: ASM(86) = &H0: ASM(87) = &H52: ASM(88) = &HB9: ASM(89) = &H10
-ASM(90) = &H27: ASM(91) = &H0: ASM(92) = &H0: ASM(93) = &HF7: ASM(94) = &HE1
-ASM(95) = &H59: ASM(96) = &H69: ASM(97) = &HC9: ASM(98) = &H10: ASM(99) = &H27
-ASM(100) = &H0: ASM(101) = &H0: ASM(102) = &H1: ASM(103) = &HCA: ASM(104) = &H52
-ASM(105) = &H50: ASM(106) = &HFF: ASM(107) = &HB3: ASM(108) = &HD6: ASM(109) = &H0
-ASM(110) = &H0: ASM(111) = &H0: ASM(112) = &H8B: ASM(113) = &H8B: ASM(114) = &HD2
-ASM(115) = &H0: ASM(116) = &H0: ASM(117) = &H0: ASM(118) = &H51: ASM(119) = &H8B
-ASM(120) = &H1: ASM(121) = &HFF: ASM(122) = &H50: ASM(123) = &H1C: ASM(124) = &HEB
-ASM(125) = &H19: ASM(126) = &HFF: ASM(127) = &H74: ASM(128) = &H24: ASM(129) = &H10
-ASM(130) = &HFF: ASM(131) = &H74: ASM(132) = &H24: ASM(133) = &HC: ASM(134) = &H8B
-ASM(135) = &H83: ASM(136) = &HEA: ASM(137) = &H0: ASM(138) = &H0: ASM(139) = &H0
-ASM(140) = &H85: ASM(141) = &HC0: ASM(142) = &H74: ASM(143) = &H4: ASM(144) = &HFF
-ASM(145) = &HD0: ASM(146) = &HEB: ASM(147) = &H3: ASM(148) = &H83: ASM(149) = &HC4
-ASM(150) = &H8: ASM(151) = &HFF: ASM(152) = &H8B: ASM(153) = &HEE: ASM(154) = &H0
-ASM(155) = &H0: ASM(156) = &H0: ASM(157) = &H75: ASM(158) = &H33: ASM(159) = &H83
-ASM(160) = &HBB: ASM(161) = &HF2: ASM(162) = &H0: ASM(163) = &H0: ASM(164) = &H0
-ASM(165) = &H0: ASM(166) = &H74: ASM(167) = &H2A: ASM(168) = &H8B: ASM(169) = &H83
-ASM(170) = &HF6: ASM(171) = &H0: ASM(172) = &H0: ASM(173) = &H0: ASM(174) = &H8D
-ASM(175) = &H53: ASM(176) = &HFA: ASM(177) = &H5B: ASM(178) = &H8B: ASM(179) = &HC
-ASM(180) = &H24: ASM(181) = &H89: ASM(182) = &H4C: ASM(183) = &H24: ASM(184) = &H4
-ASM(185) = &H89: ASM(186) = &H54: ASM(187) = &H24: ASM(188) = &H8: ASM(189) = &HC7
-ASM(190) = &H44: ASM(191) = &H24: ASM(192) = &HC: ASM(193) = &H0: ASM(194) = &H0
-ASM(195) = &H0: ASM(196) = &H0: ASM(197) = &HC7: ASM(198) = &H44: ASM(199) = &H24
-ASM(200) = &H10: ASM(201) = &H0: ASM(202) = &H80: ASM(203) = &H0: ASM(204) = &H0
-ASM(205) = &H83: ASM(206) = &HC4: ASM(207) = &H4: ASM(208) = &HFF: ASM(209) = &HE0
-ASM(210) = &H5B: ASM(211) = &HC2: ASM(212) = &H10: ASM(213) = &H0: ASM(214) = &H90
-ASM(215) = &H90: ASM(216) = &H0: ASM(217) = &H0: ASM(218) = &H0: ASM(219) = &H0
-ASM(220) = &H0: ASM(221) = &H0: ASM(222) = &H0: ASM(223) = &H0: ASM(224) = &H0
-ASM(225) = &H0: ASM(226) = &H0: ASM(227) = &H0: ASM(228) = &H0: ASM(229) = &H0
-ASM(230) = &H0: ASM(231) = &H0: ASM(232) = &H0: ASM(233) = &H0: ASM(234) = &H0
+ASM(5) = &H0: ASM(6) = &H5B: ASM(7) = &HFF: ASM(8) = &H83: ASM(9) = &H2
+ASM(10) = &H1: ASM(11) = &H0: ASM(12) = &H0: ASM(13) = &H8B: ASM(14) = &H83
+ASM(15) = &HFA: ASM(16) = &H0: ASM(17) = &H0: ASM(18) = &H0: ASM(19) = &H85
+ASM(20) = &HC0: ASM(21) = &H74: ASM(22) = &HF: ASM(23) = &HFF: ASM(24) = &HD0
+ASM(25) = &H83: ASM(26) = &HF8: ASM(27) = &H2: ASM(28) = &HF: ASM(29) = &H84
+ASM(30) = &H87: ASM(31) = &H0: ASM(32) = &H0: ASM(33) = &H0: ASM(34) = &H85
+ASM(35) = &HC0: ASM(36) = &H74: ASM(37) = &H5C: ASM(38) = &H8B: ASM(39) = &H8B
+ASM(40) = &HE6: ASM(41) = &H0: ASM(42) = &H0: ASM(43) = &H0: ASM(44) = &H85
+ASM(45) = &HC9: ASM(46) = &H74: ASM(47) = &H79: ASM(48) = &H8B: ASM(49) = &H44
+ASM(50) = &H24: ASM(51) = &H14: ASM(52) = &H89: ASM(53) = &HC2: ASM(54) = &H2B
+ASM(55) = &H83: ASM(56) = &HEE: ASM(57) = &H0: ASM(58) = &H0: ASM(59) = &H0
+ASM(60) = &H89: ASM(61) = &H93: ASM(62) = &HEE: ASM(63) = &H0: ASM(64) = &H0
+ASM(65) = &H0: ASM(66) = &H1: ASM(67) = &H83: ASM(68) = &HF2: ASM(69) = &H0
+ASM(70) = &H0: ASM(71) = &H0: ASM(72) = &H83: ASM(73) = &H93: ASM(74) = &HF6
+ASM(75) = &H0: ASM(76) = &H0: ASM(77) = &H0: ASM(78) = &H0: ASM(79) = &H8B
+ASM(80) = &H83: ASM(81) = &HF2: ASM(82) = &H0: ASM(83) = &H0: ASM(84) = &H0
+ASM(85) = &H8B: ASM(86) = &H93: ASM(87) = &HF6: ASM(88) = &H0: ASM(89) = &H0
+ASM(90) = &H0: ASM(91) = &H52: ASM(92) = &HB9: ASM(93) = &H10: ASM(94) = &H27
+ASM(95) = &H0: ASM(96) = &H0: ASM(97) = &HF7: ASM(98) = &HE1: ASM(99) = &H59
+ASM(100) = &H69: ASM(101) = &HC9: ASM(102) = &H10: ASM(103) = &H27: ASM(104) = &H0
+ASM(105) = &H0: ASM(106) = &H1: ASM(107) = &HCA: ASM(108) = &H52: ASM(109) = &H50
+ASM(110) = &HFF: ASM(111) = &HB3: ASM(112) = &HEA: ASM(113) = &H0: ASM(114) = &H0
+ASM(115) = &H0: ASM(116) = &H8B: ASM(117) = &H8B: ASM(118) = &HE6: ASM(119) = &H0
+ASM(120) = &H0: ASM(121) = &H0: ASM(122) = &H51: ASM(123) = &H8B: ASM(124) = &H1
+ASM(125) = &HFF: ASM(126) = &H50: ASM(127) = &H1C: ASM(128) = &HEB: ASM(129) = &H27
+ASM(130) = &HFF: ASM(131) = &H74: ASM(132) = &H24: ASM(133) = &H10: ASM(134) = &HFF
+ASM(135) = &H74: ASM(136) = &H24: ASM(137) = &HC: ASM(138) = &H8B: ASM(139) = &H83
+ASM(140) = &HFE: ASM(141) = &H0: ASM(142) = &H0: ASM(143) = &H0: ASM(144) = &H85
+ASM(145) = &HC0: ASM(146) = &H74: ASM(147) = &H12: ASM(148) = &HFF: ASM(149) = &HD0
+ASM(150) = &H85: ASM(151) = &HC0: ASM(152) = &H74: ASM(153) = &HF: ASM(154) = &HC7
+ASM(155) = &H83: ASM(156) = &H6: ASM(157) = &H1: ASM(158) = &H0: ASM(159) = &H0
+ASM(160) = &H1: ASM(161) = &H0: ASM(162) = &H0: ASM(163) = &H0: ASM(164) = &HEB
+ASM(165) = &H3: ASM(166) = &H83: ASM(167) = &HC4: ASM(168) = &H8: ASM(169) = &HFF
+ASM(170) = &H8B: ASM(171) = &H2: ASM(172) = &H1: ASM(173) = &H0: ASM(174) = &H0
+ASM(175) = &H75: ASM(176) = &H37: ASM(177) = &H83: ASM(178) = &HBB: ASM(179) = &H6
+ASM(180) = &H1: ASM(181) = &H0: ASM(182) = &H0: ASM(183) = &H0: ASM(184) = &H74
+ASM(185) = &H2E: ASM(186) = &H8B: ASM(187) = &H83: ASM(188) = &HA: ASM(189) = &H1
+ASM(190) = &H0: ASM(191) = &H0: ASM(192) = &H85: ASM(193) = &HC0: ASM(194) = &H74
+ASM(195) = &H24: ASM(196) = &H8D: ASM(197) = &H53: ASM(198) = &HFA: ASM(199) = &H5B
+ASM(200) = &H8B: ASM(201) = &HC: ASM(202) = &H24: ASM(203) = &H89: ASM(204) = &H4C
+ASM(205) = &H24: ASM(206) = &H4: ASM(207) = &H89: ASM(208) = &H54: ASM(209) = &H24
+ASM(210) = &H8: ASM(211) = &HC7: ASM(212) = &H44: ASM(213) = &H24: ASM(214) = &HC
+ASM(215) = &H0: ASM(216) = &H0: ASM(217) = &H0: ASM(218) = &H0: ASM(219) = &HC7
+ASM(220) = &H44: ASM(221) = &H24: ASM(222) = &H10: ASM(223) = &H0: ASM(224) = &H80
+ASM(225) = &H0: ASM(226) = &H0: ASM(227) = &H83: ASM(228) = &HC4: ASM(229) = &H4
+ASM(230) = &HFF: ASM(231) = &HE0: ASM(232) = &H5B: ASM(233) = &HC2: ASM(234) = &H10
 ASM(235) = &H0: ASM(236) = &H0: ASM(237) = &H0: ASM(238) = &H0: ASM(239) = &H0
 ASM(240) = &H0: ASM(241) = &H0: ASM(242) = &H0: ASM(243) = &H0: ASM(244) = &H0
 ASM(245) = &H0: ASM(246) = &H0: ASM(247) = &H0: ASM(248) = &H0: ASM(249) = &H0
 ASM(250) = &H0: ASM(251) = &H0: ASM(252) = &H0: ASM(253) = &H0: ASM(254) = &H0
-ASM(255) = &H0
+ASM(255) = &H0: ASM(256) = &H0: ASM(257) = &H0: ASM(258) = &H0: ASM(259) = &H0
+ASM(260) = &H0: ASM(261) = &H0: ASM(262) = &H0: ASM(263) = &H0: ASM(264) = &H0
+ASM(265) = &H0: ASM(266) = &H0: ASM(267) = &H0: ASM(268) = &H0: ASM(269) = &H0
+ASM(270) = &H0: ASM(271) = &H0: ASM(272) = &H0: ASM(273) = &H0: ASM(274) = &H0
+ASM(275) = &H0
 #End If
 ASMWrapper = VirtualAlloc(NULL_PTR, CODE_SIZE, MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE)
 If ASMWrapper <> NULL_PTR Then
@@ -218,9 +226,7 @@ If ASMWrapper <> NULL_PTR Then
     If Depth = 0 Then
         VirtualFree ByVal ASMWrapper, 0, MEM_RELEASE
     Else
-        Dim VirtualFreeAddress As LongPtr
-        CopyMemory VirtualFreeAddress, ByVal UnsignedAdd(ASMWrapper, PATCH_VIRTUALFREE), PTR_SIZE
-        If VirtualFreeAddress <> NULL_PTR Then CopyMemory ByVal UnsignedAdd(ASMWrapper, PATCH_FREEPENDING), 1&, 4
+        CopyMemory ByVal UnsignedAdd(ASMWrapper, PATCH_FREEPENDING), 1&, 4
     End If
 End If
 End Sub
