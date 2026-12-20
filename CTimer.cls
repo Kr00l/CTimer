@@ -215,10 +215,12 @@ If PropID <> 0 Then KillTimer NULL_PTR, PropID
 If ASMWrapper <> NULL_PTR Then
     Dim Depth As Long
     CopyMemory Depth, ByVal UnsignedAdd(ASMWrapper, PATCH_DEPTH), 4
-    If Depth <> 0 Then
-        CopyMemory ByVal UnsignedAdd(ASMWrapper, PATCH_FREEPENDING), 1&, 4
-    Else
+    If Depth = 0 Then
         VirtualFree ByVal ASMWrapper, 0, MEM_RELEASE
+    Else
+        Dim VirtualFreeAddress As LongPtr
+        CopyMemory VirtualFreeAddress, ByVal UnsignedAdd(ASMWrapper, PATCH_VIRTUALFREE), PTR_SIZE
+        If VirtualFreeAddress <> NULL_PTR Then CopyMemory ByVal UnsignedAdd(ASMWrapper, PATCH_FREEPENDING), 1&, 4
     End If
 End If
 End Sub
