@@ -198,7 +198,7 @@ If ASMWrapper <> NULL_PTR Then
     Dim hMod As LongPtr
     If InIDE() = True Then
         Dim EbModeAddress As LongPtr, KillTimerAddress As LongPtr
-        #If (VBA7 = 0) Then
+        #If (VBA6 = 0) And (VBA7 = 0) Then
         If GetModuleHandle(StrPtr("vb6.exe")) = &H400000 Then
             hMod = GetModuleHandle(StrPtr("vba6.dll"))
             If hMod <> NULL_PTR Then EbModeAddress = GetProcAddress(hMod, "EbMode")
